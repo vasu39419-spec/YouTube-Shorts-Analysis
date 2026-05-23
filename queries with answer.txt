@@ -1,0 +1,105 @@
+-- 1. Top 10 Videos by Views
+
+SELECT Title, Channel_Name, Views
+FROM shorts
+ORDER BY Views DESC
+LIMIT 10;
+
+-- 2. Avg Engagement by Channel
+
+SELECT Channel_Name,
+ round(AVG(Engagement_Rate),2)
+AS Avg_Engagement
+FROM shorts
+GROUP BY Channel_Name
+ORDER BY Avg_Engagement DESC
+LIMIT 10;
+
+-- 3. Top 10 by Views Per Day
+
+SELECT Title, Channel_Name,
+ROUND(Views_Per_Day, 0) AS Daily_Views
+FROM shorts
+ORDER BY Views_Per_Day DESC
+LIMIT 10;
+
+-- 4. High Engagement Videos
+
+SELECT Title, Channel_Name,
+Engagement_Rate, Views
+FROM shorts
+WHERE Engagement_Rate > 5
+ORDER BY Engagement_Rate DESC;
+
+-- 5. Avg Stats Overall
+
+SELECT
+ROUND(AVG(Views), 0) AS Avg_Views,
+ROUND(AVG(Likes), 0) AS Avg_Likes,
+ROUND(AVG(Comments), 0) AS Avg_Comments,
+ROUND(AVG(Engagement_Rate), 2) 
+AS Avg_Engagement
+FROM shorts;
+
+-- 6. Old vs New Videos Performance
+
+SELECT
+CASE
+    WHEN Age_In_Days < 90 THEN 'New (0-90 days)'
+    WHEN Age_In_Days BETWEEN 90 AND 365 
+    THEN 'Mid (90-365 days)'
+    ELSE 'Old (365+ days)'
+END AS Video_Age,
+COUNT(*) AS Total_Videos,
+ROUND(AVG(Views), 0) AS Avg_Views,
+ROUND(AVG(Views_Per_Day), 0) AS Avg_Daily_Views
+FROM shorts
+GROUP BY Video_Age;
+
+-- 7. Description Length Impact
+
+SELECT
+CASE
+    WHEN Description_Length < 500 
+    THEN 'Short Description'
+    WHEN Description_Length BETWEEN 500 AND 2000 
+    THEN 'Medium Description'
+    ELSE 'Long Description'
+END AS Desc_Type,
+ROUND(AVG(Engagement_Rate), 2) 
+AS Avg_Engagement,
+ROUND(AVG(Views), 0) AS Avg_Views
+FROM shorts
+GROUP BY Desc_Type;
+
+-- 8. Viral Videos
+
+SELECT Title, Channel_Name,
+Views, Likes, Comments,
+Engagement_Rate
+FROM shorts
+WHERE Views > 100000000
+ORDER BY Views DESC;
+
+-- 9. Top Channels by Total Views
+
+SELECT Channel_Name,
+COUNT(*) AS Total_Videos,
+SUM(Views) AS Total_Views,
+ROUND(AVG(Engagement_Rate), 2) 
+AS Avg_Engagement
+FROM shorts
+GROUP BY Channel_Name
+ORDER BY Total_Views DESC
+LIMIT 10;
+
+-- 10. Comments to Likes Ratio
+
+SELECT Title, Channel_Name,
+Views,
+ROUND(Comments * 1.0 / 
+NULLIF(Likes, 0) * 100, 2) 
+AS Comment_Like_Ratio
+FROM shorts
+ORDER BY Comment_Like_Ratio DESC
+LIMIT 10;
